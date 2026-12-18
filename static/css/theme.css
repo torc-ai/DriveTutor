@@ -1,0 +1,314 @@
+/* Light cinematic + cards, "Sage + deep teal": the same structure as the dark theme (glowing hero flowing into the teaser band,
+   elevated white cards, soft gradients and shadows) on a pale sage page. Deep teal is the main accent; Torc red is kept for
+   the title and failures, and the figures keep their own slate and red. */
+/* DriveTutor theme "light": airy, card-based (product-launch style). Loaded after style.css.
+   - Page: very pale cool grey. The hero keeps its soft slate / red / amber light falloff, as pale tints.
+   - The two video sections are elevated white cards (hairline border, soft layered shadow); reading sections sit on the page.
+   - Base variables keep style.css's light ink and slate-blue accent; figures need no special white cards beyond a soft lift.
+   - Buttons and active pickers use a subtle slate gradient with an inner highlight, so they keep the premium feel. */
+
+:root {
+  color-scheme: light;
+  --bg: #F4F7F4;
+  --band: #E5EEEA;
+  --card: #FFFFFF;
+  --card-2: #EEF3F0;           /* raised controls / table highlight */
+  --card-line: rgba(20, 45, 40, .08);
+  --card-shadow: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 28px 56px -30px rgba(20, 45, 40, .30), 0 2px 8px rgba(20, 45, 40, .06);
+  --card-r: 28px;
+
+  --ink: #14211F;
+  --text: #34413E;
+  --muted: #55645F;
+  --hl: #55645F;
+  --line: #E0E8E4;
+  --soft: #F3F6F4;
+  --accent: #1F5F63;           /* deep teal: buttons, pickers, key numbers */
+  --accent-2: #39546B;         /* Torc slate: fills inside the figures */
+  --ours: #1F5F63;
+  --ours-soft: #E3EFEC;
+}
+
+body { background: var(--bg); color: var(--text); }
+a { color: var(--ink); text-decoration-color: rgba(20, 45, 40, .28); }
+a:hover { text-decoration-color: currentColor; }
+h1, h2, h3, h4 { color: var(--ink); }
+b, strong { color: var(--ink); }
+::selection { background: rgba(31, 95, 99, .18); color: var(--ink); }
+
+/* ---------- Hero ---------- */
+.hero {
+  position: relative; isolation: isolate; overflow: hidden;
+  padding-bottom: 56px; color: var(--ink);
+  background:
+    radial-gradient(ellipse 40% 55% at 24% 18%, rgba(31, 95, 99, .17), transparent 70%),
+    radial-gradient(ellipse 34% 46% at 78% 14%, rgba(110, 160, 130, .22), transparent 70%),
+    radial-gradient(ellipse 22% 30% at 58% 0%, rgba(245, 158, 11, .15), transparent 70%),
+    linear-gradient(180deg, #DDEAE5 0%, var(--band) 85%);
+}
+
+/* title keeps the red gradient and shine from index.html; a soft red glow lifts it off the pale hero */
+body .hero h1 .title-text { filter: drop-shadow(0 6px 18px rgba(174, 31, 51, .20)); }
+
+.hero h1 .logo { filter: drop-shadow(0 8px 18px rgba(20, 45, 40, .22)); }
+
+.hero .venue, .hero .subtitle { color: var(--ink); }
+.hero .authors, .hero .authors a { color: #4A5753; }
+.hero .authors a:hover { color: var(--ink); }
+.hero .affiliations, .hero .note { color: var(--muted); }
+
+/* active buttons: slate gradient with an inner highlight; "coming soon" buttons are quiet white pills */
+.hero .btn {
+  background: linear-gradient(180deg, #2D7C80, #1F5F63); color: #fff;
+  border: 1px solid rgba(255, 255, 255, .16);
+  box-shadow: 0 10px 22px -8px rgba(31, 95, 99, .55), inset 0 1px 0 rgba(255, 255, 255, .24);
+}
+.hero .btn:hover, .hero .btn:focus-visible { background: linear-gradient(180deg, #378A8E, #256B70); border-color: rgba(255, 255, 255, .22); }
+.hero .btn.soon {
+  background: rgba(255, 255, 255, .88); color: #34413E;
+  border: 1px solid rgba(20, 45, 40, .12);
+  box-shadow: 0 6px 16px -8px rgba(20, 45, 40, .28), inset 0 1px 0 #fff;
+}
+.hero .btn small { background: rgba(255, 255, 255, .20); color: #fff; }
+.hero .btn.soon small { background: #E6EEEA; color: var(--muted); }
+
+/* ---------- Sections ---------- */
+main { padding: 0 0 72px; }
+
+/* the teaser is a full-width band that continues the hero, then fades into the page */
+main > section#video {
+  max-width: none; margin: 0; padding: 24px 0 96px;
+  border: 0; border-radius: 0; box-shadow: none;
+  background:
+    radial-gradient(ellipse 40% 55% at 18% 45%, rgba(31, 95, 99, .10), transparent 70%),
+    linear-gradient(180deg, var(--band) 0%, var(--band) 70%, var(--bg) 100%);
+}
+#video .wrap { max-width: var(--col); padding: 0 20px; }
+#video .video-frame {
+  border-color: var(--card-line); border-radius: 18px; background: #fff;
+  box-shadow: 0 28px 60px -24px rgba(20, 45, 40, .40), 0 0 0 1px rgba(20, 45, 40, .05);
+}
+#video .video-frame video { background: #fff; }
+#video .tldr p { color: var(--text); }
+#video .tldr .harness, #video .tldr .ours { color: var(--ink); font-weight: 600; }
+#video .stats .label { color: var(--muted); }
+#video .stats .label b { color: var(--ink); }
+#video .stats .val .from, #video .stats .val .arrow { color: var(--muted); }
+#video .stats .val .harness, #video .stats .val .ours { color: var(--accent); }
+
+/* reading sections sit on the page itself */
+main > section:is(#abstract, #harness, #method, #skills, #transfer, #distill, #results, #alpasim, #citation) {
+  max-width: none; margin: 0; padding: 72px 0 24px;
+  background: none; border: 0; border-radius: 0; box-shadow: none;
+}
+main > section#abstract { margin-top: 0; }
+main > section#citation { margin-top: 8px; padding-bottom: 24px; }
+#distill h3:first-child { margin-top: 0; font-size: var(--fs-xl); font-weight: 650; letter-spacing: -0.022em; }
+
+/* only the two video sections are cards; their edges sit on the same column as the text, tables and figures */
+main > section:is(#rollouts, #student) {
+  position: relative;
+  max-width: calc(var(--col) - 40px);
+  width: calc(100% - 40px);   /* = the text column (.wrap's 20 px gutters) at every width */
+  margin: 56px auto 8px;
+  padding: 60px 0 48px;
+  background: linear-gradient(180deg, #FFFFFF, #FAFCFB 240px);
+  border: 1px solid var(--card-line);
+  border-radius: var(--card-r);
+  box-shadow: var(--card-shadow);
+}
+main > section.after-media { padding-top: 60px; }
+main > section > .wrap:last-child > :last-child,
+main > section > .wrap:last-child > :last-child > :last-child:is(p, .compare-caption) { margin-bottom: 0; }
+
+/* ---------- Reading text ---------- */
+p, .lede, figcaption, .compare-caption { color: var(--text); }
+.lede { color: #1B2A27; }
+figcaption b, .compare-caption b { color: var(--ink); }
+.table-note, .ablation-note { color: var(--muted); }
+.table-note b, .table-note u { color: var(--text); }
+:is(a, button):focus-visible { outline-color: var(--accent); }
+
+/* ---------- Figures: soft white lift ---------- */
+#method .loop-figure {
+  background: #fff; border-radius: 22px; padding: 24px;
+  margin: 28px 0 0;
+  border: 1px solid var(--card-line);
+  box-shadow: 0 24px 50px -28px rgba(20, 45, 40, .38), 0 2px 8px rgba(20, 45, 40, .05);
+}
+#method .loop-figure :is(p, h4, b) { color: var(--ink); }
+#method .loop-figure .lnote { color: #334155; }
+#method .loop-figure .skill-delta { color: var(--muted); }
+#method .loop-figure .skill-delta b { color: var(--lib-acc); }
+#harness .split figure :is(img, video) {
+  border-radius: 20px; background: #fff;
+  box-shadow: 0 0 0 1px var(--card-line), 0 24px 50px -28px rgba(20, 45, 40, .38);
+}
+#distill figure a.zoom {
+  background: #fff; border-radius: 22px; padding: 14px;
+  border: 1px solid var(--card-line);
+  box-shadow: 0 24px 50px -28px rgba(20, 45, 40, .38), 0 2px 8px rgba(20, 45, 40, .05);
+}
+#distill figure a.zoom img { border-radius: 12px; }
+details.paper-fig { border-top-color: var(--line); }
+
+/* ---------- Skill ablation ---------- */
+#skills .ablation {
+  background: #fff; border: 1px solid var(--card-line); border-radius: 18px; padding: 16px 20px 8px;
+  box-shadow: 0 20px 44px -30px rgba(20, 45, 40, .32), 0 2px 6px rgba(20, 45, 40, .04);
+}
+.ablation-head { color: var(--muted); border-bottom-color: var(--line); }
+.ablation-row { border-bottom-color: rgba(20, 45, 40, .06); }
+.ablation-row:last-child { border-bottom: 0; }
+.ablation-row .name { color: var(--ink); }
+.ablation-row .name small { color: var(--muted); }
+.ablation-row .v { color: var(--text); }
+.bar { background: #E6EEEA; }
+.bar i { background: linear-gradient(90deg, #A8C4C0, #8DB0AC); }
+.ablation-row.base .bar i { background: #CFD8D4; }
+.ablation-row.full .v { color: var(--accent); }
+.ablation-row.full .bar i { background: linear-gradient(90deg, #1F5F63, #4FA0A0); }
+
+/* ---------- Comparison players ---------- */
+.scene-picker::before, .skill-picker::before { color: var(--muted); }
+.scene-picker button { background: #fff; color: var(--ink); border-color: #DCE6E1; box-shadow: 0 1px 2px rgba(20, 45, 40, .06); }
+.scene-picker button:hover { border-color: #8FA8A0; }
+.scene-picker button[aria-pressed="true"] {
+  background: linear-gradient(180deg, #2D7C80, #1F5F63); color: #fff; border-color: #1F5F63;
+  box-shadow: 0 6px 14px -6px rgba(31, 95, 99, .55), inset 0 1px 0 rgba(255, 255, 255, .24);
+}
+.skill-picker { border-bottom-color: var(--line); }
+.skill-picker button { background: var(--card-2); color: var(--ink); border-color: transparent; }
+.skill-picker button .n { color: var(--muted); }
+.skill-picker button:hover { border-color: #8FA8A0; }
+.skill-picker button[aria-pressed="true"] {
+  background: linear-gradient(180deg, #2D7C80, #1F5F63); color: #fff;
+  box-shadow: 0 6px 14px -6px rgba(31, 95, 99, .5), inset 0 1px 0 rgba(255, 255, 255, .24);
+}
+.skill-picker button[aria-pressed="true"] .n { color: rgba(255, 255, 255, .78); }
+.playpause { background: #fff; color: var(--ink); border-color: #DCE6E1; box-shadow: 0 1px 2px rgba(20, 45, 40, .06); }
+.playpause:hover { background: var(--card-2); border-color: #8FA8A0; }
+.side-head b { color: var(--ink); }
+.compare .side.right .side-head b { color: var(--accent); }
+.side-head .sub { color: var(--muted); }
+.tile { background: #E8EEEB; border-radius: 14px; outline-color: rgba(20, 45, 40, .10); box-shadow: 0 20px 40px -22px rgba(20, 45, 40, .48); }
+.chip { background: rgba(255, 255, 255, .94); color: var(--ink); box-shadow: 0 1px 4px rgba(20, 45, 40, .22); }
+.chip.verdict.bad { background: #AE1F33; color: #fff; }
+.chip.verdict.good, .compare[data-set="teacher"] .chip.verdict.good { background: #1F5F63; color: #fff; }
+.tile.ended-bad { outline-color: #AE1F33; }
+.tile.ended-good, .compare[data-set="teacher"] .tile.ended-good { outline-color: var(--accent); }
+
+/* ---------- Tables ---------- */
+.table-scroll { background: #fff; border-color: var(--card-line); border-radius: 18px; box-shadow: 0 20px 44px -30px rgba(20, 45, 40, .30), 0 2px 6px rgba(20, 45, 40, .04); }
+th:first-child, td:first-child { background: #fff; }
+td { color: var(--text); }
+td:first-child { color: var(--ink); }
+thead th { color: var(--muted); border-bottom-color: var(--line); }
+thead tr.group th { color: var(--ink); border-bottom-color: var(--line); }
+tbody tr + tr td { border-top-color: rgba(20, 45, 40, .05); }
+tr.section td { color: var(--muted); border-top-color: var(--line); }
+tr.section.teacher td { color: var(--accent); }
+tr.ours-row td, tr.ours-row td:first-child { background: #E4F0ED; }
+tr.ours-row td { color: var(--ink); }
+tr.ours-row td:first-child { color: var(--accent); }
+tr.ref td, tr.ref td:first-child { color: var(--muted); }
+tr.base-row td:first-child { color: var(--ink); }
+td.best { color: var(--ink); }
+tr.ref td.best { color: var(--muted); }
+td.second { text-decoration-color: rgba(20, 33, 31, .55); }
+table.transfer td .tag { color: var(--muted); }
+.aside { background: var(--card-2); border-color: var(--card-line); color: var(--text); }
+
+/* ---------- Citation ---------- */
+.bibtex pre { background: #FAFCFB; border-color: var(--card-line); color: #1F2937; border-radius: 16px; box-shadow: 0 16px 36px -28px rgba(20, 45, 40, .3); }
+.copy { background: #fff; color: var(--ink); border-color: #DCE6E1; }
+.copy:hover { border-color: var(--ink); }
+
+/* ---------- Footer: light, with the logo as a quiet grey silhouette ---------- */
+footer {
+  margin-top: 0; color: var(--muted);
+  background: linear-gradient(180deg, var(--bg), #E3ECE8);
+  box-shadow: inset 0 1px 0 rgba(20, 45, 40, .06);
+}
+.footer-logo img { filter: brightness(0); opacity: .55; }
+.footer-logo:hover img { opacity: .85; }
+
+/* ---------- Narrow screens ---------- */
+@media (max-width: 760px) {
+  .hero { padding-bottom: 40px; }
+  main > section#video { padding: 16px 0 64px; }
+  main > section:is(#abstract, #harness, #method, #skills, #transfer, #distill, #results, #alpasim, #citation) { padding-top: 48px; }
+  main > section:is(#rollouts, #student) { margin-top: 40px; }
+}
+@media (max-width: 640px) {
+  :root { --card-r: 22px; }
+  main > section:is(#rollouts, #student), main > section.after-media:is(#rollouts, #student) { margin: 14px 10px 0; padding: 40px 0 32px; }
+  main > section:is(#rollouts, #student) .wrap { padding-left: 16px; padding-right: 16px; }
+  .compare-bar .scene-picker, .skill-picker { margin-left: -16px; padding-left: 16px; }
+  #method .loop-figure { margin: 24px -8px 0; padding: 14px 10px; border-radius: 18px; }
+  #skills .ablation { padding: 10px 12px 4px; border-radius: 14px; }
+  .table-scroll { border-radius: 14px; }
+  td:last-child, th:last-child { background: #fff; box-shadow: -1px 0 0 var(--line); }
+  tr.ours-row td:last-child { background: #E4F0ED; }
+}
+
+/* ---------- Results: headline score as bars, the full table in a drop-down ---------- */
+.score-bars {
+  margin: 24px 0 0; background: #fff; border: 1px solid var(--card-line); border-radius: 18px; padding: 16px 20px 8px;
+  box-shadow: 0 20px 44px -30px rgba(20, 45, 40, .32), 0 2px 6px rgba(20, 45, 40, .04);
+}
+.score-head, .score-row { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr) 56px; gap: 18px; align-items: center; }
+.score-head { font-size: var(--fs-s); color: var(--muted); padding: 0 0 6px; border-bottom: 1px solid var(--line); }
+.score-head span:last-child { justify-self: end; text-align: right; white-space: nowrap; }
+.score-row { font-size: var(--fs-m); padding: 7px 0; border-bottom: 1px solid rgba(20, 45, 40, .06); }
+.score-row:last-child { border-bottom: 0; }
+.score-row .name { color: var(--ink); font-weight: 600; line-height: 1.3; }
+.score-row .name small { display: block; margin-top: 1px; font-weight: 400; font-size: var(--fs-s); color: var(--muted); }
+.score-row .bar { height: 10px; }
+.score-row .v { text-align: right; font-variant-numeric: tabular-nums; color: var(--text); }
+.score-row.base .bar i { background: #CFD8D4; }
+.score-row.ours .name, .score-row.ours .v { color: var(--accent); }
+.score-row.ours .v { font-weight: 650; }
+.score-row.ours .bar i { background: linear-gradient(90deg, #1F5F63, #4FA0A0); }
+.score-row.ref { border-top: 1px dashed var(--line); }
+.score-row.ref .name, .score-row.ref .v { color: var(--muted); font-weight: 500; }
+.score-row.ref .bar i { background: repeating-linear-gradient(135deg, #B9CEC9 0 5px, #DCE7E3 5px 10px); }
+details.full-table { margin: 18px 0 0; }
+details.full-table > summary {
+  display: inline-flex; align-items: center; gap: 10px; cursor: pointer; list-style: none;
+  padding: 8px 16px; border: 1px solid #DCE6E1; border-radius: 999px; background: #fff;
+  font-size: var(--fs-m); font-weight: 550; color: var(--ink); box-shadow: 0 1px 2px rgba(20, 45, 40, .06);
+}
+details.full-table > summary::-webkit-details-marker { display: none; }
+details.full-table > summary::after {
+  content: ""; width: 7px; height: 7px; margin-top: -3px;
+  border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg); transition: transform .2s ease, margin .2s ease;
+}
+details.full-table > summary:hover { border-color: #8FA8A0; }
+details.full-table[open] > summary { margin-bottom: 16px; }
+details.full-table[open] > summary::after { transform: rotate(225deg); margin-top: 3px; }
+@media (max-width: 640px) {
+  .score-bars { padding: 10px 12px 4px; border-radius: 14px; }
+  .score-head, .score-row { grid-template-columns: minmax(0, 1fr) 72px 44px; gap: 10px; }
+}
+
+/* ---------- Skill discovery figure: sage boxes and teal strips; the red skill library keeps its own colours ---------- */
+.loop { --box: #EAF2EF; --box-head: #D2E3DD; --box-ink: #2B4A47; --accent-2: #1F5F63; }
+.strip .road { stroke: #C3D5CF; }
+.strip .trail { stroke: #8DB0AC; }
+.bars i { background: #D9E5E1; }
+.bars i.top { background: #8DB0AC; }
+#method .loop-figure .lnote { color: #2B4A47; }
+
+/* ---------- Distillation: text above the animation (single column), same lift as the other figures ---------- */
+.distill-grid { display: block; }
+.distill-grid .lede { margin: 0; }
+.distill-grid figure { margin: 28px 0 0; max-width: none; } /* the animation is drawn for the full text column (920 px at 2x) */
+/* the animation is rendered on the page colour (--bg, #F4F7F4), so it sits straight on the page: no card, frame, shadow or blend */
+.distill-grid figure video {
+  display: block; width: 100%; height: auto; background: var(--bg);
+}
+@media (max-width: 640px) {
+  .distill-grid figure { margin-top: 20px; }
+}

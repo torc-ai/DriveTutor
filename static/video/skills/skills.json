@@ -1,0 +1,18 @@
+{
+ "backoff": {
+  "name": "backoff",
+  "run": "/mnt/efs/data/AgentDriver/agentic_driver_data/trials/adam-nov15-ablation/eval/claude_ablo09_backoff_19b5_claude-opus-5-5/113_hard_00",
+  "t0": 5.75,
+  "t1": 12.25,
+  "speed": 2,
+  "seconds": 3.3
+ },
+ "reverse": {
+  "name": "reverse",
+  "run": "/mnt/efs/data/AgentDriver/agentic_driver_data/trials/adam-nov15-ablation/eval/claude_ablo11_bevturn_c5cf_claude-opus-5-5/0000_1820_2020_medium_00",
+  "t0": 36.0,
+  "t1": 54.0,
+  "speed": 2,
+  "seconds": 9.033333333333333
+ }
+}

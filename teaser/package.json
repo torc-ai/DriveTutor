@@ -1,0 +1,18 @@
+{
+  "name": "drivetutor-teaser",
+  "private": true,
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts Teaser out/teaser.mp4 --concurrency 4 --codec h264 --crf 18",
+    "render:torc": "REMOTION_THEME=torc remotion render src/index.ts Teaser out/teaser_torc.mp4 --concurrency 4 --codec h264 --crf 18",
+    "render:short": "REMOTION_THEME=torc remotion render src/indexShort8.ts Short8 out/teaser_short_light.mp4 --concurrency 4 --codec h264 --crf 18",
+    "render:short:dark": "REMOTION_THEME=torc-dark remotion render src/indexShort8.ts Short8 out/teaser_short_dark.mp4 --concurrency 4 --codec h264 --crf 18"
+  },
+  "dependencies": {
+    "remotion": "4",
+    "@remotion/cli": "4",
+    "@remotion/google-fonts": "4",
+    "react": "18",
+    "react-dom": "18"
+  }
+}

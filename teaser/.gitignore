@@ -1,0 +1,36 @@
+# Regenerated or too large for git
+node_modules/
+.cache/
+public/clips/*
+!public/clips/clips.json
+!public/clips/r27_base_5980/
+!public/clips/r27_fix_5980/
+# Frames of the 20 clips the final video uses (283 MB); the other cut clips stay out of git.
+!public/clips/r11_dc_1290/
+!public/clips/r11_dc_342571/
+!public/clips/r11_dc_5240/
+!public/clips/r11_fix_A090/
+!public/clips/r15_4951_base/
+!public/clips/r15_56bf_base/
+!public/clips/r17_1820_ft/
+!public/clips/r17_4951_ft/
+!public/clips/r17_56bf_ft/
+!public/clips/r19_fix_P0930/
+!public/clips/r21_base_A090/
+!public/clips/r21_base_E/
+!public/clips/r21_base_P0930/
+!public/clips/r6_039_base/
+!public/clips/r6_1820_base/
+!public/clips/r6_base_G/
+!public/clips/r6_distill_3/
+!public/clips/r6_fix_E/
+!public/clips/r6_fix_gap/
+!public/clips/r7_039_ft/
+*.mp4
+*.log
+__pycache__/
+stills*/
+src_r*/
+.DS_Store
+# Renders and stills
+out/

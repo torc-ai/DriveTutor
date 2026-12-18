@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DriveTutor: Harnessing Frontier Models for Closed-Loop Driving</title>
+  <meta name="claude:search" content="Research project page for a computer-vision paper on closed-loop autonomous driving with a frontier-model teacher and a distilled student. Visitors read the abstract and method, watch synced side-by-side driving rollouts with a scene picker, and browse a results table and BibTeX. Minimal white academic project-page style, like a paper website.">
+  <meta name="description" content="DriveTutor equips a frontier model with discovered driving skills so it can solve hard closed-loop scenarios, then distills its trajectories and reasoning into a compact vision-language-action driving policy.">
+  <!-- TODO: set the final URL (canonical, og:url, og:image) once the page is deployed. -->
+  <link rel="canonical" href="https://torc-robotics.github.io/drivetutor-site/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="DriveTutor: Harnessing Frontier Models for Closed-Loop Driving">
+  <meta property="og:description" content="A skill harness turns a frontier model into a closed-loop driver and a source of expert demonstrations with reasoning, distilled into a compact driving policy.">
+  <meta property="og:url" content="https://torc-robotics.github.io/drivetutor-site/">
+  <meta property="og:image" content="https://torc-robotics.github.io/drivetutor-site/static/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="DriveTutor: without skills the agent collides with an oncoming car; with skills it backs off and completes the route. Routes completed 15.8% to 65.3%; student HD-Score 27.4 to 51.2.">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="static/img/favicon.svg?v=3d" type="image/svg+xml">
+  <link rel="preload" href="static/fonts/Geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="static/css/style.css">
+  <link rel="stylesheet" href="static/css/theme.css">
+  <style>
+    .authors .aff{position:relative;cursor:help;border-bottom:1px dotted currentColor}
+    .authors .aff::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);white-space:nowrap;font-size:.8rem;line-height:1.2;padding:.3em .55em;border-radius:4px;background:#222;color:#fff;opacity:0;pointer-events:none;transition:opacity .12s;z-index:20}
+    .authors .aff:hover::after,.authors .aff:focus::after{opacity:1}
+    /* hidden tooltips take no space, so on narrow screens they cannot widen the page and push the header off centre */
+    .authors .aff:not(:hover):not(:focus)::after{display:none}
+    .authors .aff:focus{outline:none}
+    /* title text stays centered; the logo hangs off its left edge (stacked above it on narrow screens) */
+    .hero h1 .title-wrap{position:relative;display:inline-block}
+    /* title text uses the same red gradient as the truck cab in the logo */
+    .hero h1 .title-text{background:linear-gradient(180deg,#CC3650 12%,#8C1727 92%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;padding-bottom:.06em;position:relative;display:inline-block;overflow:hidden;vertical-align:bottom;margin-bottom:-.06em}
+    /* a shine sweeps the title once the logo animation has finished (the tutor's sparkle pulse ends about 6.2 s after the SVG loads) */
+    .hero h1 .title-text::after{content:"";position:absolute;top:-10%;bottom:-10%;left:0;width:22%;pointer-events:none;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.6),rgba(255,255,255,0));transform:translateX(-150%) skewX(-20deg)}
+    .hero h1 .title-text.shine::after{animation:tshine 1s cubic-bezier(.45,0,.25,1) 6.2s both}
+    @keyframes tshine{from{transform:translateX(-150%) skewX(-20deg)}to{transform:translateX(560%) skewX(-20deg)}}
+    @media (prefers-reduced-motion:reduce){.hero h1 .title-text::after{display:none}}
+    .hero h1 .logo{position:absolute;right:100%;top:50%;transform:translateY(-54%);margin-right:.18em;height:1.45em;width:auto;cursor:pointer}
+    @media (max-width:640px){.hero h1 .logo{position:static;display:block;margin:0 auto .08em;transform:none;height:1.2em}}
+    /* multi-line body text (TL;DR, abstract and every section's paragraphs) is justified; hyphenation keeps the word gaps even */
+    main section p{text-align:justify;text-justify:inter-word;-webkit-hyphens:auto;hyphens:auto}
+  </style>
+</head>
+<body>
+
+<header class="hero">
+  <!-- Venue line: add once the paper is accepted, e.g. <p class="venue">CVPR 2027</p> -->
+  <h1><span class="title-wrap"><img class="logo" src="static/img/logo-baby.svg?v=3d" alt="" width="124" height="124"><span class="title-text">DriveTutor</span></span></h1>
+  <script>/* a fresh URL per page load, so a cached SVG still replays its intro animation */
+    (function(){var l=document.querySelector('.hero .logo');if(!l)return;
+      var t=document.querySelector('.hero .title-text');
+      /* restart the title shine each time the logo (re)loads, so the two stay in step */
+      l.addEventListener('load',function(){if(!t)return;t.classList.remove('shine');void t.offsetWidth;t.classList.add('shine');});
+      function play(){l.src='static/img/logo-baby.svg?r='+Date.now();}
+      play();l.title='Replay';l.addEventListener('click',play);})();</script>
+  <p class="subtitle">Harnessing Frontier Models for Closed-Loop Driving</p>
+
+  <div class="authors">
+    <span><a href="https://rdesc.dev">Rodrigue de Schaetzen</a><sup>*<span class="aff" tabindex="0" data-tip="Torc Robotics">1</span>,<span class="aff" tabindex="0" data-tip="Mila">2</span>,<span class="aff" tabindex="0" data-tip="Université de Montréal">3</span></sup></span>
+    <span><a href="https://scholar.google.com/citations?user=XPApcFIAAAAJ&amp;hl=en">Adam Sigal</a><sup>*<span class="aff" tabindex="0" data-tip="Torc Robotics">1</span></sup></span>
+    <span><a href="https://xingchengzhou.com">Xingcheng Zhou</a><sup><span class="aff" tabindex="0" data-tip="Technical University of Munich">4</span></sup></span>
+    <span><a href="https://scholar.google.com/citations?user=YZMnju8AAAAJ&amp;hl=en">Dmitriy Rivkin</a><sup><span class="aff" tabindex="0" data-tip="Torc Robotics">1</span></sup></span>
+    <span><a href="https://scholar.google.com/citations?user=5ngCg7MAAAAJ&amp;hl=en">Edoardo Palladin</a><sup><span class="aff" tabindex="0" data-tip="Torc Robotics">1</span>,<span class="aff" tabindex="0" data-tip="Zuse Institute Berlin">5</span></sup></span>
+    <span><a href="https://scholar.google.com/citations?user=mBLay8oAAAAJ&amp;hl=en">Roger Girgis</a><sup><span class="aff" tabindex="0" data-tip="Torc Robotics">1</span></sup></span>
+    <span><a href="https://rluke22.github.io">Luke Rowe</a><sup><span class="aff" tabindex="0" data-tip="Mila">2</span>,<span class="aff" tabindex="0" data-tip="Université de Montréal">3</span></sup></span>
+    <span><a href="https://liampaull.ca">Liam Paull</a><sup><span class="aff" tabindex="0" data-tip="Mila">2</span>,<span class="aff" tabindex="0" data-tip="Université de Montréal">3</span>,<span class="aff" tabindex="0" data-tip="CIFAR AI Chair">6</span></sup></span>
+    <span><a href="https://scholar.google.com/citations?user=aJV5jRYAAAAJ&amp;hl=en">Mario Bijelic</a><sup><span class="aff" tabindex="0" data-tip="Torc Robotics">1</span>,<span class="aff" tabindex="0" data-tip="Princeton University">7</span></sup></span>
+    <span><a href="https://www.cs.princeton.edu/~fheide/">Felix Heide</a><sup><span class="aff" tabindex="0" data-tip="Torc Robotics">1</span>,<span class="aff" tabindex="0" data-tip="Princeton University">7</span></sup></span>
+  </div>
+    <p class="note"><sup>*</sup>Equal contribution</p>
+
+  <nav class="links" aria-label="Resources">
+    <!-- Icons: Font Awesome Free 5.15.4 (CC BY 4.0, https://fontawesome.com/license/free), as on the TruckDrive page. -->
+    <!-- TODO: replace the placeholder buttons (Supplementary, arXiv) with real links (class="btn", href=...) when available. -->
+    <a class="btn" href="static/pdf/DriveTutor.pdf" target="_blank" rel="noopener">
+      <svg viewBox="0 0 384 512" aria-hidden="true"><path fill="currentColor" d="M181.9 256.1c-5-16-4.9-46.9-2-46.9 8.4 0 7.6 36.9 2 46.9zm-1.7 47.2c-7.7 20.2-17.3 43.3-28.4 62.7 18.3-7 39-17.2 62.9-21.9-12.7-9.6-24.9-23.4-34.5-40.8zM86.1 428.1c0 .8 13.2-5.4 34.9-40.2-6.7 6.3-29.1 24.5-34.9 40.2zM248 160h136v328c0 13.3-10.7 24-24 24H24c-13.3 0-24-10.7-24-24V24C0 10.7 10.7 0 24 0h200v136c0 13.2 10.8 24 24 24zm-8 171.8c-20-12.2-33.3-29-42.7-53.8 4.5-18.5 11.6-46.6 6.2-64.2-4.7-29.4-42.4-26.5-47.8-6.8-5 18.3-.4 44.1 8.1 77-11.6 27.6-28.7 64.6-40.8 85.8-.1 0-.1.1-.2.1-27.1 13.9-73.6 44.5-54.5 68 5.6 6.9 16 10 21.5 10 17.9 0 35.7-18 61.1-61.8 25.8-8.5 54.1-19.1 79-23.2 21.7 11.8 47.1 19.5 64 19.5 29.2 0 31.2-32 19.7-43.4-13.9-13.6-54.3-9.7-73.6-7.2zM377 105L279 7c-4.5-4.5-10.6-7-17-7h-6v128h128v-6.1c0-6.3-2.5-12.4-7-16.9zm-74.1 255.3c4.1-2.7-2.5-11.9-42.8-9 37.1 15.8 42.8 9 42.8 9z"/></svg>
+      Paper
+    </a>
+    <span class="btn soon" aria-disabled="true" title="Coming soon">
+      <svg viewBox="0 0 384 512" aria-hidden="true"><path fill="currentColor" d="M181.9 256.1c-5-16-4.9-46.9-2-46.9 8.4 0 7.6 36.9 2 46.9zm-1.7 47.2c-7.7 20.2-17.3 43.3-28.4 62.7 18.3-7 39-17.2 62.9-21.9-12.7-9.6-24.9-23.4-34.5-40.8zM86.1 428.1c0 .8 13.2-5.4 34.9-40.2-6.7 6.3-29.1 24.5-34.9 40.2zM248 160h136v328c0 13.3-10.7 24-24 24H24c-13.3 0-24-10.7-24-24V24C0 10.7 10.7 0 24 0h200v136c0 13.2 10.8 24 24 24zm-8 171.8c-20-12.2-33.3-29-42.7-53.8 4.5-18.5 11.6-46.6 6.2-64.2-4.7-29.4-42.4-26.5-47.8-6.8-5 18.3-.4 44.1 8.1 77-11.6 27.6-28.7 64.6-40.8 85.8-.1 0-.1.1-.2.1-27.1 13.9-73.6 44.5-54.5 68 5.6 6.9 16 10 21.5 10 17.9 0 35.7-18 61.1-61.8 25.8-8.5 54.1-19.1 79-23.2 21.7 11.8 47.1 19.5 64 19.5 29.2 0 31.2-32 19.7-43.4-13.9-13.6-54.3-9.7-73.6-7.2zM377 105L279 7c-4.5-4.5-10.6-7-17-7h-6v128h128v-6.1c0-6.3-2.5-12.4-7-16.9zm-74.1 255.3c4.1-2.7-2.5-11.9-42.8-9 37.1 15.8 42.8 9 42.8 9z"/></svg>
+      Supplementary
+    </span>
+    <span class="btn soon" aria-disabled="true" title="Coming soon">
+      <!-- generic preprint icon (a page with text lines), not the arXiv logo -->
+      <svg viewBox="0 0 384 512" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="40" stroke-linejoin="round" d="M40 40h200l104 104v328H40z"/><path fill="none" stroke="currentColor" stroke-width="40" stroke-linejoin="round" d="M240 40v104h104"/><path fill="none" stroke="currentColor" stroke-width="36" stroke-linecap="round" d="M108 260h168M108 336h168M108 412h110"/></svg>
+      arXiv
+    </span>
+    <a class="btn" href="https://github.com/torc-ai/DriveTutor" target="_blank" rel="noopener">
+      <svg viewBox="0 0 496 512" aria-hidden="true"><path fill="currentColor" d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg>
+      Code
+    </a>
+    <a class="btn" href="#rollouts">
+      <svg viewBox="0 0 576 512" aria-hidden="true"><path fill="currentColor" d="M480 416v16c0 26.51-21.49 48-48 48H48c-26.51 0-48-21.49-48-48V176c0-26.51 21.49-48 48-48h16v48H54a6 6 0 0 0-6 6v244a6 6 0 0 0 6 6h372a6 6 0 0 0 6-6v-10h48zm42-336H150a6 6 0 0 0-6 6v244a6 6 0 0 0 6 6h372a6 6 0 0 0 6-6V86a6 6 0 0 0-6-6zm6-48c26.51 0 48 21.49 48 48v256c0 26.51-21.49 48-48 48H144c-26.51 0-48-21.49-48-48V80c0-26.51 21.49-48 48-48h384zM264 144c0 22.091-17.909 40-40 40s-40-17.909-40-40 17.909-40 40-40 40 17.909 40 40zm-72 96l39.515-39.515c4.686-4.686 12.284-4.686 16.971 0L288 240l103.515-103.515c4.686-4.686 12.284-4.686 16.971 0L480 208v80H192v-48z"/></svg>
+      Rollouts
+    </a>
+    <a class="btn" href="#citation">
+      <svg viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M464 32H336c-26.5 0-48 21.5-48 48v128c0 26.5 21.5 48 48 48h80v64c0 35.3-28.7 64-64 64h-8c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h8c88.4 0 160-71.6 160-160V80c0-26.5-21.5-48-48-48zm-288 0H48C21.5 32 0 53.5 0 80v128c0 26.5 21.5 48 48 48h80v64c0 35.3-28.7 64-64 64h-8c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h8c88.4 0 160-71.6 160-160V80c0-26.5-21.5-48-48-48z"/></svg>
+      BibTeX
+    </a>
+  </nav>
+</header>
+
+<main>
+
+  <section id="video" aria-label="Teaser video and summary">
+    <div class="wrap">
+      <div class="teaser">
+        <div class="video-frame">
+          <video id="teaser-video" controls autoplay muted loop playsinline preload="metadata"
+                 poster="static/img/teaser_poster.webp" width="1080" height="1350"
+                 aria-label="DriveTutor teaser video (69 seconds, no audio)">
+            <source src="static/video/teaser.mp4?v=r32" type="video/mp4">
+            Your browser cannot play this video. <a href="static/video/teaser.mp4">Download it</a> instead.
+          </video>
+        </div>
+        <div class="tldr">
+          <p>
+            DriveTutor is a <span class="harness">harness of driving skills</span> that can be used with any
+            multimodal LLM to generate demonstrations for difficult scenarios with no existing expert trajectories.
+            The skills are discovered from the model&rsquo;s own failures in closed-loop simulation, and the resulting
+            trajectories and reasoning are distilled into a <span class="ours">compact driving policy</span>
+            that runs without the LLM.
+          </p>
+          <ul class="stats">
+            <li>
+              <span class="label"><b>Teacher &middot; routes completed</b>Claude Opus 5.5 on HUGSIM,<br>no skills &rarr; all ten (incl. rewind)</span>
+              <span class="val"><span class="from">15.8%</span><span class="arrow">&rarr;</span><span class="harness">65.3%</span></span>
+            </li>
+            <li>
+              <span class="label"><b>Student &middot; HUGSIM HD-Score</b>ReCogDrive base &rarr; fine-tuned on DriveTutor</span>
+              <span class="val"><span class="from">27.4</span><span class="arrow">&rarr;</span><span class="ours">51.2</span></span>
+            </li>
+            <li>
+              <!-- AlpaSim: full validation split (441 scenes), per the updated paper numbers. -->
+              <span class="label"><b>Student &middot; AlpaSim score</b>ReCogDrive base &rarr; fine-tuned, 441 scenes</span>
+              <span class="val"><span class="from">53.9</span><span class="arrow">&rarr;</span><span class="ours">63.6</span></span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="method">
+    <div class="wrap">
+      <h2>Skill Discovery from Failures</h2>
+      <p>
+        Each round of the skill discovery loop collects the failures of the current harness on development scenarios: collisions, leaving the road,
+        and stalling. Agents propose skill changes that could fix a class of failures and rank them against each other.
+        A human approves which experiments to run, the most promising changes are tested against the current library,
+        and a change is kept only if it fixes more than it breaks. The model itself is never trained.
+      </p>
+      <figure class="loop-figure">
+      <div class="loop" id="skill-loop">
+        <div class="loop-fig" role="group" aria-label="Skill discovery loop">
+          <!-- Top row: the discovery steps, left to right. Bottom row: experiment, skill library, agent, right to left. -->
+          <div class="lbox" style="grid-area: fail">
+            <div class="lhead"><span>2.</span> Failures</div>
+            <div class="lbody">
+              <video class="lclip" src="static/video/harness_fail.mp4" poster="static/img/harness_fail.jpg" width="1200" height="744" autoplay muted loop playsinline preload="metadata" aria-label="Agent with no harness: the ego car pulls out at once to overtake two parked cars and collides with an oncoming car."></video>
+            </div>
+          </div>
+          <div class="lbox" style="grid-area: prop">
+            <div class="lhead"><span>3.</span> Proposals</div>
+            <div class="lbody">
+              <!-- the tutor robot from the project icon (ride-along v3c), alone in the car: the frontier model proposing skill changes -->
+              <img class="licon" src="static/img/tutor_car.svg" width="124" height="120" style="height:80px" alt="" aria-hidden="true">
+              <p class="lnote">Agents propose skill changes for each class of failures.</p>
+            </div>
+          </div>
+          <div class="lbox" style="grid-area: hyp">
+            <div class="lhead"><span>4.</span> Hypotheses</div>
+            <div class="lbody">
+              <ul class="hyps">
+                <li><i class="no" aria-label="rejected">&#x2715;</i>Shade off-road; add 1.2&nbsp;m no-go band</li>
+                <li><i class="ok" aria-label="kept">&#x2713;</i>Bird&rsquo;s-eye view only on sharp turns</li>
+                <li><i class="ok" aria-label="kept">&#x2713;</i>Keep path clear of scenery-hit zone</li>
+              </ul>
+            </div>
+          </div>
+          <div class="lbox" style="grid-area: rank">
+            <div class="lhead"><span>5.</span> Ranking</div>
+            <div class="lbody">
+              <svg class="bracket" viewBox="0 0 186 88" role="img" aria-label="Pairwise matches between hypotheses update their ranking: A beats B, C beats D, A beats C. Ranking: A, C, then B and D tied; the top-ranked A and C go on to experiments.">
+                <text class="br-note" x="35" y="6">Matches</text>
+                <text class="br-note" x="133" y="6">Ranking</text>
+                <g class="br-match">
+                  <rect class="win" x="2" y="16" width="22" height="16" rx="4"/><text class="win" x="13" y="24">A</text><text class="br-vs" x="35" y="24">vs</text><rect x="46" y="16" width="22" height="16" rx="4"/><text x="57" y="24">B</text>
+                  <rect class="win" x="2" y="40" width="22" height="16" rx="4"/><text class="win" x="13" y="48">C</text><text class="br-vs" x="35" y="48">vs</text><rect x="46" y="40" width="22" height="16" rx="4"/><text x="57" y="48">D</text>
+                  <rect class="win" x="2" y="64" width="22" height="16" rx="4"/><text class="win" x="13" y="72">A</text><text class="br-vs" x="35" y="72">vs</text><rect x="46" y="64" width="22" height="16" rx="4"/><text x="57" y="72">C</text>
+                </g>
+                <path class="br-sep" d="M80 14V82"/>
+                <g class="br-ladder">
+                  <text x="92" y="22">A</text><rect class="sel" x="100" y="18" width="76" height="8" rx="3"/>
+                  <text x="92" y="40">C</text><rect class="sel" x="100" y="36" width="50" height="8" rx="3"/>
+                  <text x="92" y="58">B</text><rect x="100" y="54" width="36" height="8" rx="3"/>
+                  <text x="92" y="76">D</text><rect x="100" y="72" width="36" height="8" rx="3"/>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <div class="lbox" style="grid-area: agent">
+            <div class="lhead"><span>1.</span> Agent Trajectories</div>
+            <div class="lbody agent">
+              <img src="static/img/agent_overlay.webp" width="800" height="450" alt="Front camera with the ground-plane overlay: distance marks, goal points A to E, and the agent's planned path in orange along a clear lane." loading="lazy">
+            </div>
+          </div>
+          <div class="lbox lib" style="grid-area: lib">
+            <div class="lhead"><span>7.</span> Skill Library<span class="lib-cta"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8.5V3a1.25 1.25 0 0 1 2.5 0v4.5M8.5 7V6a1.25 1.25 0 0 1 2.5 0v1.5M11 7.5a1.25 1.25 0 0 1 2.5 0V10a5 5 0 0 1-5 5h-.6a4.5 4.5 0 0 1-3.6-1.8L2.6 11a1.3 1.3 0 0 1 2-1.6L6 10.5"/></svg>Click a skill</span></div>
+            <div class="lbody">
+              <div class="skill-tiles" role="tablist" aria-label="Skills of the final harness" aria-orientation="horizontal">
+                <button type="button" class="skill-tile" role="tab" id="skilltab-overlay" aria-controls="skill-overlay" aria-selected="true" tabindex="0"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="34" height="34" rx="2" stroke-width="1.75"/><path d="M10 37v-3M17 37v-3M24 37v-3M31 37v-3M3 10h3M3 17h3M3 24h3M3 31h3" stroke-width="1.5"/><path d="M13.2 37 17.6 15.5M26.8 37 22.4 15.5"/><path d="M25.2 29h2.6M23.7 21.5h2.2M22.4 15.5h2" stroke-width="1.5"/></svg><span>Overlay</span></button>
+                <button type="button" class="skill-tile" role="tab" id="skilltab-subgoal" aria-controls="skill-subgoal" aria-selected="false" tabindex="-1"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 37C6 31 12 29 14.5 24.5" stroke-dasharray="2.5 3.5"/><circle cx="15" cy="19" r="4.5"/><circle cx="15" cy="19" r="1.3" fill="currentColor" stroke="none"/><path d="M35 4v32"/><path d="M25 15h7M29.5 12.5 32 15l-2.5 2.5M25 23h7M29.5 20.5 32 23l-2.5 2.5"/></svg><span>Int. Goal</span></button>
+                <button type="button" class="skill-tile" role="tab" id="skilltab-memory" aria-controls="skill-memory" aria-selected="false" tabindex="-1"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="9" width="20" height="14" rx="1.5"/><rect x="15" y="17" width="20" height="14" rx="1.5"/></svg><span>Memory</span></button>
+                <button type="button" class="skill-tile" role="tab" id="skilltab-pass" aria-controls="skill-pass" aria-selected="false" tabindex="-1"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 29h6c5 0 5-13 11-13s6 13 11 13h6"/><path d="M33 25l4 4-4 4"/><rect x="16" y="25" width="8" height="6" rx="1" fill="currentColor" stroke="none"/></svg><span>Pass Veh.</span></button>
+                <button type="button" class="skill-tile" role="tab" id="skilltab-reverse" aria-controls="skill-reverse" aria-selected="false" tabindex="-1"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h18M10 14l-6 6 6 6"/><rect x="24" y="14" width="12" height="12" rx="1.5"/></svg><span>Reverse</span></button>
+                <button type="button" class="skill-tile" role="tab" id="skilltab-backoff" aria-controls="skill-backoff" aria-selected="false" tabindex="-1"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="24" y="5" width="12" height="9" rx="1.5"/><path d="M24 11c-10 0-6 17-17 20M7 31l1.5-6.5M7 31l6.5-.5"/></svg><span>Back-Off</span></button>
+                <button type="button" class="skill-tile" role="tab" id="skilltab-gap" aria-controls="skill-gap" aria-selected="false" tabindex="-1"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8v24M35 8v24M8 20h24M13 15l-5 5 5 5M27 15l5 5-5 5"/></svg><span>Gap Width</span></button>
+                <button type="button" class="skill-tile" role="tab" id="skilltab-bev" aria-controls="skill-bev" aria-selected="false" tabindex="-1"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 36V22c0-7 5-12 12-12h16"/><path d="M17 36V24c0-3 2-5 5-5h14" stroke-dasharray="3 3"/></svg><span>BEV Turn</span></button>
+                <button type="button" class="skill-tile" role="tab" id="skilltab-clear" aria-controls="skill-clear" aria-selected="false" tabindex="-1"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h34" stroke-dasharray="4 3"/><path d="M3 17h34"/><path d="M3 29h20" stroke-dasharray="4 3"/><rect x="25" y="24" width="12" height="9" rx="1" fill="currentColor" stroke="none"/></svg><span>Clearance</span></button>
+                <button type="button" class="skill-tile" role="tab" id="skilltab-rewind" aria-controls="skill-rewind" aria-selected="false" tabindex="-1"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 11a13 13 0 1 1-3.5 10"/><path d="M5 5v7.5h7.5"/></svg><span>Rewind</span></button>
+              </div>
+            </div>
+          </div>
+          <div class="lbox" style="grid-area: exp">
+            <div class="lhead"><span>6.</span> Experiment</div>
+            <div class="lbody">
+              <video class="lclip" src="static/video/harness_success.mp4" poster="static/img/harness_success.jpg" width="1200" height="744" autoplay muted loop playsinline preload="metadata" aria-label="Agent with the skill harness: memory shows the cars ahead are parked, the gap-width readout shows when the gap is wide enough, and pass stopped vehicle overtakes and returns to the lane. Each skill is highlighted while it is in use."></video>
+            </div>
+          </div>
+
+          <!-- Arrows, clockwise: along the top, down to the experiment, back along the bottom, up to the failures. -->
+          <i class="arr r" style="grid-area: fail" aria-hidden="true"></i>
+          <i class="arr r" style="grid-area: prop" aria-hidden="true"></i>
+          <i class="arr r hi" style="grid-area: hyp" aria-hidden="true"></i>
+          <i class="arr l lo dashed" style="grid-area: rank" aria-hidden="true"></i>
+          <i class="arr d" style="grid-area: rank" aria-hidden="true"></i>
+          <i class="arr l" style="grid-area: exp" aria-hidden="true"></i>
+          <i class="arr l" style="grid-area: lib" aria-hidden="true"></i>
+          <i class="arr u" style="grid-area: agent" aria-hidden="true"></i>
+        </div>
+
+        <div class="skill-info" aria-live="polite">
+          <article class="skill-panel" role="tabpanel" id="skill-overlay" aria-labelledby="skilltab-overlay">
+            <p class="skill-count">Skill 1 of 10</p>
+            <h4>Ground-Plane Overlay</h4>
+            <div class="skill-video has-clip"><video src="static/video/skills/overlay.mp4" poster="static/video/skills/overlay.jpg" muted loop playsinline preload="metadata" aria-label="Ground-plane overlay built up on one camera frame (KITTI-360): car-width guides, distance markers, heading arrow, pixel ruler, goal candidates A to E and the path the model drew, then the car driving with the overlay at double speed."></video></div>
+            <p>Distance markers, car-width guides and goal candidates are drawn on the ground plane. DriveTutor draws its planned trajectory directly in the image.</p>
+          </article>
+          <article class="skill-panel" role="tabpanel" id="skill-subgoal" aria-labelledby="skilltab-subgoal" hidden>
+            <p class="skill-count">Skill 2 of 10</p>
+            <h4>Intermediate Goals</h4>
+            <div class="skill-video has-clip"><video src="static/video/skills/subgoal.mp4" poster="static/video/skills/subgoal.jpg" muted loop playsinline preload="metadata" aria-label="Intermediate goals, right turn at a junction (KITTI-360, medium), double speed: the model sets an intermediate goal (magenta) at the mouth of the side road and draws its path to it; after the turn it drops the intermediate goal and draws its path straight to the visible goal on the horizon."></video></div>
+            <p>When the chosen goal cannot be reached directly, the model sets a visible waypoint and an arrival heading, and plans to that point first.</p>
+          </article>
+          <article class="skill-panel" role="tabpanel" id="skill-memory" aria-labelledby="skilltab-memory" hidden>
+            <p class="skill-count">Skill 3 of 10</p>
+            <h4>Memory</h4>
+            <div class="skill-video has-clip"><video src="static/video/skills/memory.mp4" poster="static/video/skills/memory.jpg" muted loop playsinline preload="metadata" aria-label="Memory, cars on both sides (KITTI-360, medium): the drive pauses on one step to show what the model writes for memory: the pixel where the SUV ahead meets the road (11.1 m away), its lead-vehicle record (in my lane, moving), and a one-line note; at the next step these come back with the last lead distances, 12.0, 11.7, 11.5 and 11.1 m."></video></div>
+            <p>The context adds past images, the model&rsquo;s own notes, and lead-vehicle distances estimated from earlier frames. The distance trend tells a stopped vehicle from a moving one.</p>
+          </article>
+          <article class="skill-panel" role="tabpanel" id="skill-pass" aria-labelledby="skilltab-pass" hidden>
+            <p class="skill-count">Skill 4 of 10</p>
+            <h4>Pass Stopped Vehicle</h4>
+            <div class="skill-video has-clip"><video src="static/video/w_028M_fix.mp4" poster="static/img/posters/w_028M_fix.webp" muted loop playsinline preload="metadata" aria-label="DriveTutor harness, double-parked car (PandaSet, medium): pulls out, passes the car and completes the route."></video><span class="skill-speed" aria-hidden="true">&#9654;&#9654; &times;3</span></div>
+            <p>Once a vehicle ahead has been stopped for at least 2&nbsp;s, the model picks a side and a speed. The skill plans a shifted route to pull out, pass, and return to the lane.</p>
+          </article>
+          <article class="skill-panel" role="tabpanel" id="skill-reverse" aria-labelledby="skilltab-reverse" hidden>
+            <p class="skill-count">Skill 5 of 10</p>
+            <h4>Reverse</h4>
+            <div class="skill-video has-clip"><video src="static/video/skills/reverse.mp4" poster="static/video/skills/reverse.jpg" muted loop playsinline preload="metadata" aria-label="Reversing, residential street (KITTI-360, medium), double speed: the car stops close behind a silver car parked into the right of the lane, backs up a few metres, then pulls out and passes it on the left."></video></div>
+            <p>To make room to pull out, the car backs up over a distance the model chooses after inspecting the rear view.</p>
+          </article>
+          <article class="skill-panel" role="tabpanel" id="skill-backoff" aria-labelledby="skilltab-backoff" hidden>
+            <p class="skill-count">Skill 6 of 10</p>
+            <h4>Back-Off Maneuver</h4>
+            <div class="skill-video has-clip"><video src="static/video/w_K028_fix.mp4" poster="static/img/posters/w_K028_fix.webp" muted loop playsinline preload="metadata" aria-label="DriveTutor harness, head-on on a narrow street (PandaSet, hard): backs off for the oncoming car and completes the route."></video><span class="skill-speed" aria-hidden="true">&#9654;&#9654; &times;3</span></div>
+            <p>When an oncoming vehicle approaches fast, the distance trend triggers an S-shaped reverse-and-turn maneuver. The ego car moves into the lane beside it and lets the other vehicle pass.</p>
+          </article>
+          <article class="skill-panel" role="tabpanel" id="skill-gap" aria-labelledby="skilltab-gap" hidden>
+            <p class="skill-count">Skill 7 of 10</p>
+            <h4>Gap-Width Readout</h4>
+            <div class="skill-video has-clip"><video src="static/video/w_G_fix.mp4" poster="static/img/posters/w_G_fix.webp" muted loop playsinline preload="metadata" aria-label="DriveTutor harness, narrow gap (PandaSet, medium): drives through the gap and completes the route."></video><span class="skill-speed" aria-hidden="true">&#9654;&#9654; &times;3</span></div>
+            <p>Depth and semantics compare the gap beside an obstacle with the car&rsquo;s width plus a margin. The readout keeps giving clearance feedback after the obstacle leaves the front view.</p>
+          </article>
+          <article class="skill-panel" role="tabpanel" id="skill-bev" aria-labelledby="skilltab-bev" hidden>
+            <p class="skill-count">Skill 8 of 10</p>
+            <h4>BEV on Turns</h4>
+            <div class="skill-video has-clip"><video src="static/video/w_B1820_fix.mp4" poster="static/img/posters/w_B1820_fix.webp" muted loop playsinline preload="metadata" aria-label="DriveTutor harness, T-junction turn (KITTI-360, medium): makes the turn and completes the route."></video><span class="skill-speed" aria-hidden="true">&#9654;&#9654; &times;3</span></div>
+            <p>On turns, the model draws its path in a bird&rsquo;s-eye view reconstructed from the left, front and right cameras by homographic reprojection.</p>
+          </article>
+          <article class="skill-panel" role="tabpanel" id="skill-clear" aria-labelledby="skilltab-clear" hidden>
+            <p class="skill-count">Skill 9 of 10</p>
+            <h4>Path Clearance Check</h4>
+            <div class="skill-video has-clip"><video src="static/video/skills/clearance.mp4" poster="static/video/skills/clearance.jpg" muted loop playsinline preload="metadata" aria-label="Path clearance check, cars on both sides (KITTI-360, medium): the model's path comes too close to the SUV ahead, so the check shifts it 0.7 m right until the car has room."></video></div>
+            <p>Planned paths are shifted away from obstacles they would hit. When the space around moving obstacles is still too narrow, the car slows down and waits for an opening.</p>
+          </article>
+          <article class="skill-panel" role="tabpanel" id="skill-rewind" aria-labelledby="skilltab-rewind" hidden>
+            <p class="skill-count">Skill 10 of 10</p>
+            <h4>Rewind</h4>
+            <div class="skill-video has-clip"><video src="static/video/skills/rewind.mp4" poster="static/video/skills/rewind.jpg" muted loop playsinline preload="metadata" aria-label="Rewind, reversing SUV (nuScenes, medium), at twice real time with a top-down diagram: the first try hits an SUV reversing toward the car and the video pauses on the collision; the simulator rewinds to the start, and the second try steers left of the SUV and passes it."></video></div>
+            <p>The simulator state is saved every second. After a failure, rewind restores the environment to an earlier state while preserving the model&rsquo;s memory, allowing it to revise its plan without further information or external guidance.</p>
+          </article>
+        </div>
+      </div>
+      </figure>
+    </div>
+  </section>
+
+  <section id="rollouts" class="after-media">
+    <div class="wrap">
+      <h2>Teacher Rollouts: With and Without Skills</h2>
+      <p class="lede">DriveTutor in closed-loop HUGSIM on medium and hard scenarios, front camera, both runs played in sync. Scenarios are grouped by the skill that solved them. The orange line is the path the model drew at each step.</p>
+    </div>
+    <div class="wrap">
+      <div class="compare" data-set="teacher"></div>
+    </div>
+  </section>
+
+  <section id="skills">
+    <div class="wrap">
+      <h2>Skill Ablation</h2>
+      <p class="lede">The ten skills of the final harness, added cumulatively. Claude Opus&nbsp;5.5 on 155 held-out HUGSIM scenarios.</p>
+
+      <div class="ablation" role="table" aria-label="Cumulative skill ablation on 155 held-out HUGSIM scenarios">
+        <div class="ablation-head" role="row"><span role="columnheader">Skill added</span><span role="columnheader" aria-hidden="true"></span><span role="columnheader">HD-Score</span><span role="columnheader">Completed</span></div>
+        <div class="ablation-row base" role="row"><span class="name" role="cell">Actions Only<small>Camera image, route command, speed and steering only.</small></span><span class="bar" role="cell" aria-hidden="true"><i style="width:27.9%"></i></span><span class="v" role="cell">27.9</span><span class="v" role="cell">15.8%</span></div>
+        <div class="ablation-row" role="row"><span class="name" role="cell">+ Ground-Plane Overlay<small>Distance markers, car-width guides and goal candidates.</small></span><span class="bar" role="cell" aria-hidden="true"><i style="width:30.6%"></i></span><span class="v" role="cell">30.6</span><span class="v" role="cell">17.3%</span></div>
+        <div class="ablation-row" role="row"><span class="name" role="cell">+ Intermediate Goals<small>A waypoint when the goal is not directly reachable.</small></span><span class="bar" role="cell" aria-hidden="true"><i style="width:33.0%"></i></span><span class="v" role="cell">33.0</span><span class="v" role="cell">21.6%</span></div>
+        <div class="ablation-row" role="row"><span class="name" role="cell">+ Memory<small>Past images, notes and lead-car distances.</small></span><span class="bar" role="cell" aria-hidden="true"><i style="width:34.6%"></i></span><span class="v" role="cell">34.6</span><span class="v" role="cell">23.6%</span></div>
+        <div class="ablation-row" role="row"><span class="name" role="cell">+ Pass Stopped Vehicle<small>Pull out and pass after 2&nbsp;s behind a stopped car.</small></span><span class="bar" role="cell" aria-hidden="true"><i style="width:39.2%"></i></span><span class="v" role="cell">39.2</span><span class="v" role="cell">27.5%</span></div>
+        <div class="ablation-row" role="row"><span class="name" role="cell">+ Reverse<small>Back up a chosen distance after checking the rear view.</small></span><span class="bar" role="cell" aria-hidden="true"><i style="width:41.2%"></i></span><span class="v" role="cell">41.2</span><span class="v" role="cell">28.1%</span></div>
+        <div class="ablation-row" role="row"><span class="name" role="cell">+ Back-Off Maneuver<small>Reverse and turn aside to clear the lane for an oncoming car.</small></span><span class="bar" role="cell" aria-hidden="true"><i style="width:44.4%"></i></span><span class="v" role="cell">44.4</span><span class="v" role="cell">33.7%</span></div>
+        <div class="ablation-row" role="row"><span class="name" role="cell">+ Gap-Width Readout<small>Compare the gap beside an obstacle with the car&rsquo;s width.</small></span><span class="bar" role="cell" aria-hidden="true"><i style="width:47.0%"></i></span><span class="v" role="cell">47.0</span><span class="v" role="cell">37.5%</span></div>
+        <div class="ablation-row" role="row"><span class="name" role="cell">+ BEV on Turns<small>Draw the path in a bird&rsquo;s-eye view from three cameras.</small></span><span class="bar" role="cell" aria-hidden="true"><i style="width:49.3%"></i></span><span class="v" role="cell">49.3</span><span class="v" role="cell">42.1%</span></div>
+        <div class="ablation-row" role="row"><span class="name" role="cell">+ Path Clearance Check<small>Keep paths clear of obstacles; slow down when tight.</small></span><span class="bar" role="cell" aria-hidden="true"><i style="width:54.7%"></i></span><span class="v" role="cell">54.7</span><span class="v" role="cell">47.6%</span></div>
+        <div class="ablation-row full" role="row"><span class="name" role="cell">+ Rewind<small>Restore an earlier simulator state after a failure and retry.</small></span><span class="bar" role="cell" aria-hidden="true"><i style="width:69.0%"></i></span><span class="v" role="cell">69.0</span><span class="v" role="cell">65.3%</span></div>
+      </div>
+      <p class="ablation-note">
+        Claude Opus 5.5 on the held-out HUGSIM test set (PandaSet 112, KITTI-360 23, Waymo 20 scenarios). Each value is the
+        mean of the per-dataset scores. Completed is the share of runs that reach the end of the route.
+      </p>
+    </div>
+  </section>
+
+  <section id="transfer">
+    <div class="wrap">
+      <h2>Skills Transfer to Other Models</h2>
+      <p class="lede">The skills were discovered with Claude models as the driver. The same harness and skill library, unchanged, also lift GPT Sol and the open-weight Qwen3.8-27B. With skills, Qwen3.8-27B scores higher than every model without them.</p>
+    </div>
+    <div class="wrap">
+      <div class="table-scroll">
+        <table class="transfer">
+          <caption class="sr-only">Base-model ablation: HD-Score without and with skills, 155 held-out HUGSIM scenarios</caption>
+          <thead>
+            <tr>
+              <th scope="col">Driver model</th>
+              <th scope="col">Without skills</th><th scope="col">With skills</th>
+              <th scope="col" class="sep">Gain</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Claude Opus 5.5</td><td>27.9</td><td class="best">54.7</td><td class="sep">+26.8</td></tr>
+            <tr><td>Claude Sonnet 5.5</td><td>27.4</td><td>54.5</td><td class="sep best">+27.1</td></tr>
+            <tr><td>GPT Sol</td><td>28.8</td><td>46.9</td><td class="sep">+18.1</td></tr>
+            <tr><td>Qwen3.8-27B <span class="tag">open weights</span></td><td>24.8</td><td>42.1</td><td class="sep">+17.3</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">
+        HD-Score on 155 held-out HUGSIM test scenarios, the mean of the per-dataset scores (PandaSet, KITTI-360, Waymo).
+        Without skills: actions only. With skills: the final skill library without rewind. Qwen3.8-27B runs at full
+        precision on one A100 with thinking disabled.
+      </p>
+    </div>
+  </section>
+
+  <section id="distill">
+    <div class="wrap">
+      <h2>Distillation of Teacher Demonstrations</h2>
+      <div class="distill-grid">
+        <p class="lede">
+          DriveTutor&rsquo;s simulated rollouts serve as expert demonstrations for distilling a smaller model. Each
+          demonstration consists of a trajectory segment (front camera, ego poses), along with ego history, navigation
+          command, and the reasoning caption that accompanies it.
+          We fine-tune ReCogDrive, a 2B-parameter VLA, on these
+          trajectories and captions; at inference the student drives on its own, with no frontier model in the loop.
+        </p>
+        <figure>
+          <video id="distill-video" poster="static/img/distill_poster.webp" width="1840" height="1140"
+                 controls autoplay muted loop playsinline preload="metadata" style="display:block; width:100%; height:auto;"
+                 aria-label="Teacher-student distillation, animated (15 seconds, no audio): one teacher log entry plays, its front-camera trajectory with the planned path and the reasoning caption beside it; the view zooms out to show it is one of many saved log entries, which train a compact student model by behavior cloning.">
+            <!-- transparent background (VP9 with alpha), so the animation sits straight on the page -->
+            <source src="static/video/distill_anim.webm" type='video/webm; codecs="vp9"'>
+            <!-- same animation drawn on the page colour (#F4F7F4), for Safari -->
+            <source src="static/video/distill_anim.mp4" type="video/mp4">
+          </video>
+          <script>/* WebKit (Safari, and every browser on iOS) plays VP9 WebM but drops its alpha channel, which would show a black background: give it the MP4 instead */
+            (function(){var v=document.getElementById('distill-video');if(!v)return;var ua=navigator.userAgent;
+              if(/AppleWebKit/.test(ua)&&!/Chrome|Chromium|Edg|Android/.test(ua)){var s=v.querySelector('source[type^="video/webm"]');if(s){s.remove();v.load();}}})();</script>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="student" class="after-media">
+    <div class="wrap">
+      <h2>Student Rollouts: Base and Fine-Tuned</h2>
+      <p class="lede">ReCogDrive before and after fine-tuning on DriveTutor&rsquo;s trajectories and reasoning, on held-out HUGSIM and AlpaSim scenes. The student runs without the frontier model.</p>
+    </div>
+    <div class="wrap">
+      <div class="compare" data-set="student"></div>
+    </div>
+  </section>
+
+  <section id="results">
+    <div class="wrap">
+      <h2>Results on HUGSIM</h2>
+      <p class="lede">155 held-out test scenarios. Fine-tuning ReCogDrive on DriveTutor&rsquo;s rollouts raises its HD-Score from 27.4 to 51.2; including the teacher&rsquo;s reasoning accounts for 10.0 of those points. Fine-tuning on logged human driving reaches 18.2, below the base model.</p>
+    </div>
+    <div class="wrap">
+      <div class="score-bars" role="table" aria-label="HD-Score on 155 held-out HUGSIM test scenarios">
+        <div class="score-head" role="row"><span role="columnheader">Method</span><span role="columnheader" aria-hidden="true"></span><span role="columnheader">HD-Score&nbsp;&uarr;</span></div>
+        <div class="score-row" role="row"><span class="name" role="cell">DrivoR<small>Strongest end-to-end baseline</small></span><span class="bar" role="cell" aria-hidden="true"><i style="width:47.8%"></i></span><span class="v" role="cell">38.2</span></div>
+        <div class="score-row base" role="row"><span class="name" role="cell">ReCogDrive-VLM-2B<small>Student base, before fine-tuning</small></span><span class="bar" role="cell" aria-hidden="true"><i style="width:34.2%"></i></span><span class="v" role="cell">27.4</span></div>
+        <div class="score-row" role="row"><span class="name" role="cell">Fine-tuned on logged ego<small>Re-rendered human driving</small></span><span class="bar" role="cell" aria-hidden="true"><i style="width:22.7%"></i></span><span class="v" role="cell">18.2</span></div>
+        <div class="score-row" role="row"><span class="name" role="cell">Fine-tuned on teacher rollouts<small>Trajectories only, no reasoning</small></span><span class="bar" role="cell" aria-hidden="true"><i style="width:51.5%"></i></span><span class="v" role="cell">41.2</span></div>
+        <div class="score-row ours" role="row"><span class="name" role="cell">Fine-tuned on teacher rollouts + reasoning<small>DriveTutor student</small></span><span class="bar" role="cell" aria-hidden="true"><i style="width:64.0%"></i></span><span class="v" role="cell">51.2</span></div>
+        <div class="score-row ref" role="row"><span class="name" role="cell">Teacher: Claude Opus 5.5<small>In the harness, skills w/o rewind (reference)</small></span><span class="bar" role="cell" aria-hidden="true"><i style="width:68.4%"></i></span><span class="v" role="cell">54.7</span></div>
+      </div>
+      <details class="full-table">
+        <summary>Full table: sub-metrics, difficulty splits and all baselines</summary>
+      <div class="table-scroll">
+        <table>
+          <caption class="sr-only">Closed-loop HUGSIM results on 155 held-out test scenarios</caption>
+          <thead>
+            <tr class="group"><th></th><th colspan="5">Sub-metrics</th><th colspan="4" class="sep">HD-Score by difficulty</th><th class="sep"></th></tr>
+            <tr>
+              <th scope="col">Method</th>
+              <th scope="col">NC</th><th scope="col">DAC</th><th scope="col">TTC</th><th scope="col">COM</th><th scope="col">R<sub>C</sub></th>
+              <th scope="col" class="sep">Easy</th><th scope="col">Med.</th><th scope="col">Hard</th><th scope="col">Ext.</th>
+              <th scope="col" class="sep">HD-Score&nbsp;&uarr;</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="section"><td colspan="11">End-to-end baselines</td></tr>
+            <tr><td>UniAD</td><td>92.9</td><td>98.7</td><td>88.2</td><td>96.5</td><td>40.0</td><td class="sep">75.2</td><td>55.8</td><td class="second">21.2</td><td>13.1</td><td class="sep">33.8</td></tr>
+            <tr><td>VAD</td><td>89.4</td><td>98.2</td><td>81.5</td><td>79.9</td><td>28.4</td><td class="sep">62.8</td><td>17.8</td><td>16.4</td><td>14.3</td><td class="sep">17.8</td></tr>
+            <tr><td>LTF</td><td>90.9</td><td>98.5</td><td>84.4</td><td>79.5</td><td>36.5</td><td class="sep">77.3</td><td>22.5</td><td>16.0</td><td class="second">30.0</td><td class="sep">27.2</td></tr>
+            <tr><td>DrivoR</td><td>92.9</td><td class="second">99.0</td><td>86.8</td><td>68.6</td><td class="second">45.7</td><td class="sep second">84.3</td><td>41.1</td><td>16.2</td><td class="best">33.2</td><td class="sep">38.2</td></tr>
+            <tr><td>GigaPixel</td><td class="second">95.6</td><td class="best">99.1</td><td>92.3</td><td>79.8</td><td>42.6</td><td class="sep">75.0</td><td>51.8</td><td>16.7</td><td>23.8</td><td class="sep">37.7</td></tr>
+            <tr class="base-row"><td>ReCogDrive-VLM-2B (student base)</td><td>90.8</td><td>98.3</td><td>84.9</td><td>71.2</td><td>37.0</td><td class="sep">82.1</td><td>24.0</td><td>17.2</td><td>24.1</td><td class="sep">27.4</td></tr>
+            <tr class="section"><td colspan="11">ReCogDrive fine-tuned, labels from:</td></tr>
+            <tr><td>&ensp;Re-rendered logged ego</td><td>94.9</td><td>97.6</td><td>91.4</td><td>96.8</td><td>23.6</td><td class="sep">46.4</td><td>19.2</td><td>13.7</td><td>19.3</td><td class="sep">18.2</td></tr>
+            <tr><td>&ensp;Teacher rollouts (w/o reasoning)</td><td class="second">95.6</td><td>98.7</td><td class="second">92.5</td><td class="best">99.4</td><td>42.1</td><td class="sep">82.8</td><td class="second">62.9</td><td>11.5</td><td>20.9</td><td class="sep second">41.2</td></tr>
+            <tr class="ours-row"><td>&ensp;Teacher rollouts (w/ reasoning)</td><td class="best">96.5</td><td>98.7</td><td class="best">94.1</td><td class="second">98.2</td><td class="best">53.6</td><td class="sep best">92.1</td><td class="best">77.4</td><td class="best">30.9</td><td>23.9</td><td class="sep best">51.2</td></tr>
+            <tr class="section teacher"><td colspan="11">Teacher: Claude Opus 5.5 in the harness (reference)</td></tr>
+            <tr class="ref"><td>No skills</td><td>92.3</td><td>99.3</td><td>88.6</td><td>91.2</td><td>33.6</td><td class="sep">70.5</td><td>43.8</td><td>9.3</td><td>16.5</td><td class="sep">27.9</td></tr>
+            <tr class="ref"><td>Skills w/o rewind</td><td>93.9</td><td>99.1</td><td>91.1</td><td>97.3</td><td>55.6</td><td class="sep">94.6</td><td>92.4</td><td>32.0</td><td>11.5</td><td class="sep">54.7</td></tr>
+            <tr class="ref"><td>Skills w/ rewind</td><td>95.3</td><td>99.4</td><td>92.9</td><td>96.8</td><td>69.4</td><td class="sep">98.7</td><td>96.0</td><td>52.2</td><td>35.2</td><td class="sep">69.0</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">
+        NC: no collision, DAC: drivable-area compliance, TTC: time to collision, COM: comfort, R<sub>C</sub>: route
+        completion, the mean fraction of the route driven (not the share of routes finished, as in the skills chart above). HD-Score is the closed-loop HUGSIM driving score, averaged over PandaSet, KITTI-360 and Waymo, all &times;100.
+        <b>Bold</b>/<u>underline</u>: best/second best, excluding the teacher rows.
+      </p>
+      </details>
+    </div>
+  </section>
+
+  <section id="alpasim">
+    <div class="wrap">
+      <h2>Results on AlpaSim</h2>
+      <p class="lede">441 held-out NuRec scenes, one rollout per scene. Fine-tuning ReCogDrive on DriveTutor&rsquo;s rollouts raises its scene score from 53.9 to 63.6, above fine-tuning on logged human driving (60.2) and above the much larger Alpamayo models (10B and 34B parameters).</p>
+    </div>
+    <div class="wrap">
+      <div class="score-bars" role="table" aria-label="Scene score on 441 held-out AlpaSim scenes">
+        <div class="score-head" role="row"><span role="columnheader">Method</span><span role="columnheader" aria-hidden="true"></span><span role="columnheader">Scene score&nbsp;&uarr;</span></div>
+        <div class="score-row" role="row"><span class="name" role="cell">Alpamayo 1.5</span><span class="bar" role="cell" aria-hidden="true"><i style="width:71.5%"></i></span><span class="v" role="cell">57.2</span></div>
+        <div class="score-row base" role="row"><span class="name" role="cell">ReCogDrive-VLM-2B<small>Student base, before fine-tuning</small></span><span class="bar" role="cell" aria-hidden="true"><i style="width:67.4%"></i></span><span class="v" role="cell">53.9</span></div>
+        <div class="score-row" role="row"><span class="name" role="cell">Fine-tuned on logged ego<small>Re-rendered human driving</small></span><span class="bar" role="cell" aria-hidden="true"><i style="width:75.2%"></i></span><span class="v" role="cell">60.2</span></div>
+        <div class="score-row" role="row"><span class="name" role="cell">Fine-tuned on teacher rollouts<small>Trajectories only, no reasoning</small></span><span class="bar" role="cell" aria-hidden="true"><i style="width:76.0%"></i></span><span class="v" role="cell">60.8</span></div>
+        <div class="score-row ours" role="row"><span class="name" role="cell">Fine-tuned on teacher rollouts + reasoning<small>DriveTutor student</small></span><span class="bar" role="cell" aria-hidden="true"><i style="width:79.5%"></i></span><span class="v" role="cell">63.6</span></div>
+        <div class="score-row ref" role="row"><span class="name" role="cell">Teacher: Claude Opus 5.5<small>In the harness, skills w/o rewind (reference)</small></span><span class="bar" role="cell" aria-hidden="true"><i style="width:85.4%"></i></span><span class="v" role="cell">68.3</span></div>
+      </div>
+      <details class="full-table">
+        <summary>Full table: sub-metrics and all baselines</summary>
+      <div class="table-scroll">
+        <table>
+          <caption class="sr-only">Closed-loop AlpaSim results on 441 held-out NuRec scenes</caption>
+          <thead>
+            <tr class="group"><th></th><th colspan="4">Sub-metrics</th><th class="sep"></th><th class="sep"></th></tr>
+            <tr>
+              <th scope="col">Method</th>
+              <th scope="col">Coll. at-fault&nbsp;&darr;</th><th scope="col">Off-road&nbsp;&darr;</th><th scope="col">Corridor&nbsp;&darr;</th><th scope="col">Progress&nbsp;&uarr;</th>
+              <th scope="col" class="sep">km / inf.&nbsp;&uarr;</th><th scope="col" class="sep">Scene score&nbsp;&uarr;</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="section"><td colspan="7">Baselines</td></tr>
+            <tr><td>AutoVLA</td><td>12.2</td><td>31.1</td><td>19.7</td><td>38.5</td><td class="sep">0.14</td><td class="sep">27.3</td></tr>
+            <tr><td>Alpamayo 1.5</td><td class="best">4.5</td><td>10.7</td><td>24.0</td><td class="best">76.7</td><td class="sep best">1.02</td><td class="sep">57.2</td></tr>
+            <tr><td>Alpamayo 2 Super</td><td class="second">4.8</td><td>11.8</td><td>25.6</td><td>72.9</td><td class="sep second">0.87</td><td class="sep">54.1</td></tr>
+            <tr class="base-row"><td>ReCogDrive-VLM-2B (student base)</td><td>9.5</td><td>15.0</td><td>17.5</td><td>66.9</td><td class="sep">0.53</td><td class="sep">53.9</td></tr>
+            <tr class="section"><td colspan="7">ReCogDrive fine-tuned, labels from:</td></tr>
+            <tr><td>&ensp;Re-rendered logged ego</td><td>8.8</td><td>12.2</td><td class="best">11.9</td><td>73.4</td><td class="sep">0.78</td><td class="sep">60.2</td></tr>
+            <tr><td>&ensp;Teacher rollouts (w/o reasoning)</td><td>10.9</td><td class="best">8.2</td><td>12.6</td><td>72.8</td><td class="sep">0.76</td><td class="sep second">60.8</td></tr>
+            <tr class="ours-row"><td>&ensp;Teacher rollouts (w/ reasoning)</td><td>9.0</td><td class="second">8.4</td><td class="second">12.5</td><td class="second">73.9</td><td class="sep">0.84</td><td class="sep best">63.6</td></tr>
+            <tr class="section teacher"><td colspan="7">Teacher: Claude Opus 5.5 in the harness (reference)</td></tr>
+            <tr class="ref"><td>Skills w/o rewind</td><td>10.7</td><td>3.2</td><td>10.9</td><td>74.4</td><td class="sep">1.01</td><td class="sep">68.3</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">
+        At-fault collision, off-road, corridor, progress and scene score are percentages; km / inf. is kilometres driven per infraction. Scene score is the AlpaSim challenge score.
+        Fine-tuned students are the mean over three training seeds.
+        <b>Bold</b>/<u>underline</u>: best/second best, excluding the teacher row.
+      </p>
+      </details>
+    </div>
+  </section>
+
+  <section id="citation" class="after-media">
+    <div class="wrap">
+      <h2>Citation</h2>
+      <div class="bibtex">
+        <button class="copy" type="button" data-copy="bibtex-text">Copy</button>
+<!-- TODO: update the key/journal with the arXiv id once posted. -->
+<pre id="bibtex-text">@article{deschaetzen2026drivetutor,
+  title   = {Harnessing Frontier Models for Closed-Loop Driving},
+  author  = {de Schaetzen, Rodrigue and Sigal, Adam and Zhou, Xingcheng and
+             Rivkin, Dmitriy and Palladin, Edoardo and Girgis, Roger and
+             Rowe, Luke and Paull, Liam and Bijelic, Mario and Heide, Felix},
+  journal = {arXiv preprint},
+  year    = {2026}
+}</pre>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="footer-logo" href="https://torc.ai/" target="_blank" rel="noopener noreferrer" aria-label="Visit Torc Robotics">
+      <img src="static/img/torc-logo.svg" alt="Torc Robotics logo" width="132" height="39">
+    </a>
+  </div>
+</footer>
+
+<script src="static/js/main.js" defer></script>
+</body>
+</html>
