@@ -1,4 +1,4 @@
-/* DriveTutor project page. Palette and type follow the teaser video (soft-creative-agency theme). */
+/* DriveTutor project page. */
 
 @font-face {
   font-family: "Geist";
@@ -89,7 +89,7 @@ h1 { margin: 0; color: var(--brand); font-weight: 700; letter-spacing: -0.04em; 
 .note { margin: 8px 0 0; color: var(--muted); font-size: var(--fs-s); }
 
 .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 28px 0 0; padding: 0 20px; }
-/* Buttons and icons match the Torc TruckDrive page (Bulma "button is-rounded is-dark" with its overrides). */
+/* Rounded dark buttons with icons. */
 .btn {
   display: inline-flex; align-items: center; gap: 6px;
   height: 36px; padding: 0 16px 0 14px; border-radius: 999px; box-sizing: border-box;
@@ -430,7 +430,7 @@ table.transfer td:first-child, table.transfer th:first-child { text-align: left;
 }
 .copy:hover { border-color: var(--ink); }
 
-/* Footer as on the Torc TruckDrive page: dark band, white Torc logo centred above the text. */
+/* Footer: dark band, white Torc logo centred above the text. */
 footer { background: #11161d; color: rgba(255, 255, 255, 0.78); padding: 48px 0; margin-top: 24px; font-size: var(--fs-s); }
 footer .wrap { display: flex; flex-direction: column; align-items: center; gap: 22px; text-align: center; }
 footer p { margin: 0; }

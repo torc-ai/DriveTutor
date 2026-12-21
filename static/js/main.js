@@ -5,7 +5,7 @@
   var V = "static/video/", P = "static/img/posters/";
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // Clip metadata comes from web_clips.py (segs: [t0, t1, speed] in sim seconds; output is 30 fps).
+  // Clip metadata (segs: [t0, t1, speed] in sim seconds; output is 30 fps).
   // Both sides of a scene share one speed schedule, so they stay aligned in simulator time.
   var SETS = {
     teacher: {

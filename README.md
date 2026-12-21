@@ -1,22 +1,14 @@
-# drivetutor-site
+# DriveTutor project page
 
-Project page for **DriveTutor: Harnessing Frontier Models for Closed-Loop Driving**.
+Project page for **DriveTutor: Harnessing Frontier Models for Closed-Loop Driving** ([arXiv 2612.30158](https://arxiv.org/abs/2612.30158)), live at https://torc-ai.github.io/DriveTutor/.
 
-Static site, no build step: `index.html` + `static/` (css, js, fonts, img, video). Preview locally with
+It is a static site with no build step: `index.html` plus `static/` (css, js, fonts, img, video, pdf). To preview it locally:
 
     python3 -m http.server 8000
 
-and open http://localhost:8000. GitHub Pages can serve it straight from the repository root.
+then open http://localhost:8000.
 
-## Layout
-
-- `static/video/teaser.mp4`: 1080x1350 web encode of the teaser (H.264 CRF 22, faststart). Source and render code live on the `teaser` branch.
-- `static/video/w_*.mp4`: rollout pairs (`*_base` vs `*_fix` / `*_ft`) cut by `v2/scripts/web_clips.py` from the logged simulator runs; each pair shares one speed schedule so the two sides stay in sync. Posters are in `static/img/posters/`.
-- `static/js/main.js`: synced comparison players (scene list, captions, verdicts and speed schedules are in `SETS`).
-- `static/img/og.jpg`: 1200x630 link-preview card.
-
-## Before launch
-
-- Paper/Code buttons, BibTeX key/arXiv id, venue line (search for `TODO` in `index.html`).
-- Final URL in the canonical/OpenGraph tags.
-- AlpaSim table once the 441-scene numbers for every row are final.
+- `static/video/teaser.mp4`: the teaser video.
+- `static/video/w_*.mp4`: side-by-side rollout pairs (`*_base` vs `*_fix` / `*_ft`). Each pair shares one speed schedule so both sides stay in sync. Posters are in `static/img/posters/`.
+- `static/video/skills/`: one short clip per skill.
+- `static/js/main.js`: the synced comparison players. Scenes, captions and speed schedules are in `SETS`.
