@@ -20,8 +20,7 @@
 <sup>\*</sup>Equal contribution
 
 [![Project page](https://img.shields.io/badge/Project-page-1F5F63)](https://torc-ai.github.io/DriveTutor)
-![Paper: coming soon](https://img.shields.io/badge/Paper-coming%20soon-lightgrey)
-![arXiv: coming soon](https://img.shields.io/badge/arXiv-coming%20soon-lightgrey)
+[![arXiv](https://img.shields.io/badge/arXiv-2612.30158-1F5F63)](https://arxiv.org/abs/2612.30158)
 
 </div>
 
@@ -34,7 +33,7 @@
 ## Release Plan
 
 - [x] **2026/12:** Project page and teaser.
-- [ ] **2026/12:** Paper on arXiv.
+- [x] **2026/12:** Paper on [arXiv](https://arxiv.org/abs/2612.30158).
 - [ ] **TBA:** DriveTutor harness and skill library (teacher).
 - [ ] **TBA:** Teacher demonstrations data (trajectories and reasoning).
 - [ ] **TBA:** Student training code and checkpoints.
@@ -47,7 +46,7 @@
   author  = {de Schaetzen, Rodrigue and Sigal, Adam and Zhou, Xingcheng and
              Rivkin, Dmitriy and Palladin, Edoardo and Girgis, Roger and
              Rowe, Luke and Paull, Liam and Bijelic, Mario and Heide, Felix},
-  journal = {arXiv preprint},
+  journal = {arXiv preprint arXiv:2612.30158},
   year    = {2026}
 }
 ```
